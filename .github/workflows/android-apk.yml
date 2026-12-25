@@ -32,6 +32,7 @@ jobs:
           cd Polytoria
           cp export_presets.cfg.template export_presets.cfg
           dotnet restore
+          dotnet publish Polytoria.csproj -c ExportDebug -r android-arm64 -p:GodotTargetPlatform=android
           godot --headless --import || true
           mkdir -p ../out
           godot --headless --install-android-build-template --export-debug "Client Android APK" ../out/polytoria.apk
