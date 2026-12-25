@@ -1,0 +1,42 @@
+name: Android client APK
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: true
+          include-templates: true
+      - name: Export
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME"
+          export PATH="$PATH:$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -alias androiddebugkey \
+            -storepass android -keypass android -keyalg RSA -validity 10000 -dname CN=Debug
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$RUNNER_TEMP/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          cd Polytoria
+          cp export_presets.cfg.template export_presets.cfg
+          dotnet restore
+          godot --headless --import || true
+          mkdir -p ../out
+          godot --headless --install-android-build-template --export-debug "Client Android APK" ../out/polytoria.apk
+          test -s ../out/polytoria.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polytoria-android
+          path: out/polytoria.apk
