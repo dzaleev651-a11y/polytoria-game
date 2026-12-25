@@ -23,6 +23,8 @@ jobs:
       - name: Export
         run: |
           export ANDROID_NDK_ROOT="$ANDROID_NDK_LATEST_HOME"
+          export CppCompilerAndLinker=aarch64-linux-android24-clang
+          export ObjCopyName=llvm-objcopy
           export PATH="$PATH:$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin"
           keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -alias androiddebugkey \
             -storepass android -keypass android -keyalg RSA -validity 10000 -dname CN=Debug
@@ -37,6 +39,7 @@ jobs:
           mkdir -p ../out
           godot --headless --install-android-build-template --export-debug "Client Android APK" ../out/polytoria.apk
           test -s ../out/polytoria.apk
+          unzip -l ../out/polytoria.apk | grep lib/arm64-v8a/libPolytoria.so
       - uses: actions/upload-artifact@v4
         with:
           name: polytoria-android
