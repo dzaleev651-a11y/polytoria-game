@@ -171,15 +171,8 @@ public partial class MobileUI : Control
 		{
 			APIJoinPlaceResponse res = await PolyAPI.RequestJoinGame(new() { PlaceID = placeID, IsBeta = true });
 
-			Node app = Globals.Singleton.SwitchEntry(Globals.AppEntryEnum.Client);
-			if (app is ClientEntry ce)
-			{
-				ClientEntry.ClientEntryData entryData = new()
-				{
-					Token = res.Token
-				};
-				ce.Entry(entryData);
-			}
+			// Hand the join over to an installed app that opens polytoria:// links
+			OS.ShellOpen("polytoria://client/" + res.Token);
 		}
 		catch (Exception ex)
 		{
